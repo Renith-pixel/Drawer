@@ -86,3 +86,16 @@ Footer {
     border: none;
     margin-left: 1;
 }
+
+#keyboard {
+    width: 8;
+    min-width: 6;
+    background: #302044;
+    color: white;
+    border: none;
+    margin-left: 1;
+}
+
+#keyboard:focus {
+    border: round #c084fc;
+}
