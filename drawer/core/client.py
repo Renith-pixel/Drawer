@@ -56,7 +56,8 @@ class AIClient:
         api_key,
         model,
         messages,
-        system
+        system,
+        max_tokens=None
     ):
 
         if not base_url or not model:
@@ -80,6 +81,9 @@ class AIClient:
             "stream": False
         }
 
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
+
         async with httpx.AsyncClient(
             timeout=self.timeout
         ) as client:
@@ -94,3 +98,27 @@ class AIClient:
             data = response.json()
 
         return data["choices"][0]["message"]["content"]
+
+    async def openrouter(
+        self,
+        api_key,
+        model,
+        messages,
+        system,
+        max_tokens=1024
+    ):
+
+        if not api_key:
+            raise ValueError("OpenRouter API key is missing.")
+
+        if not model:
+            raise ValueError("OpenRouter model is missing.")
+
+        return await self.local(
+            base_url="https://openrouter.ai/api/v1",
+            api_key=api_key,
+            model=model,
+            messages=messages,
+            system=system,
+            max_tokens=max_tokens
+        )
