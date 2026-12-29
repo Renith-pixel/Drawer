@@ -11,6 +11,7 @@ from textual.widgets import (
 from rich.text import Text
 
 from drawer.core.engine import DrawerEngine
+from drawer.interface.settings import SettingsScreen
 
 
 class DrawerApp(App):
@@ -22,6 +23,7 @@ class DrawerApp(App):
 
     BINDINGS = [
         ("ctrl+c", "quit", "Exit"),
+        ("ctrl+k", "keyboard", "Keyboard"),
     ]
 
     def __init__(self):
@@ -37,11 +39,13 @@ class DrawerApp(App):
             with Vertical(id="sidebar"):
                 yield Static("◆ DRAWER", id="logo")
                 yield Static("WORKSPACE", classes="section")
+
                 yield Button("New Chat", id="new_chat")
                 yield Button("Settings", id="settings")
+
                 yield Static("MODEL", classes="section")
                 yield Static(
-                    "● Provider: loading...",
+                    f"● Provider: {self.engine.provider.upper()}",
                     id="model_status"
                 )
 
@@ -60,44 +64,85 @@ class DrawerApp(App):
                 )
 
                 with Horizontal(id="composer"):
+
                     yield Input(
                         placeholder="Message DRAWER...",
                         id="message_input"
                     )
-                    yield Button("Send", id="send")
+
+                    yield Button(
+                        "⌨",
+                        id="keyboard"
+                    )
+
+                    yield Button(
+                        "Send",
+                        id="send"
+                    )
 
         yield Footer()
 
     def on_mount(self):
 
-        status = self.query_one("#model_status", Static)
+        self.query_one(
+            "#message_input", Input
+        ).focus()
 
-        status.update(
-            f"● Provider: {self.engine.provider.upper()}"
+    def action_keyboard(self):
+
+        message_input = self.query_one(
+            "#message_input", Input
         )
 
-        self.query_one("#message_input", Input).focus()
+        message_input.focus()
+
+        self.notify("Message input focused.")
 
     def on_button_pressed(self, event: Button.Pressed):
 
         if event.button.id == "send":
+
             self.run_worker(
                 self.send_message(),
                 group="chat",
                 exclusive=True
             )
 
+        elif event.button.id == "keyboard":
+
+            self.action_keyboard()
+
         elif event.button.id == "new_chat":
+
             self.engine.new_conversation()
-            self.query_one("#chat_log", RichLog).clear()
+
+            self.query_one(
+                "#chat_log", RichLog
+            ).clear()
+
             self.notify("New conversation started.")
 
         elif event.button.id == "settings":
-            self.notify("Settings coming soon!")
+
+            self.push_screen(
+                SettingsScreen(self.engine),
+                self.on_settings_closed
+            )
+
+    def on_settings_closed(self, saved):
+
+        if saved:
+
+            self.query_one(
+                "#model_status", Static
+            ).update(
+                f"● Provider: {self.engine.provider.upper()}"
+            )
 
     def on_input_submitted(self, event: Input.Submitted):
 
         if event.input.id == "message_input":
+
             self.run_worker(
                 self.send_message(),
                 group="chat",
@@ -118,6 +163,10 @@ class DrawerApp(App):
             "#send", Button
         )
 
+        keyboard_button = self.query_one(
+            "#keyboard", Button
+        )
+
         new_chat_button = self.query_one(
             "#new_chat", Button
         )
@@ -127,16 +176,15 @@ class DrawerApp(App):
         if not message:
             return
 
-        # Show the user's message
         chat_log.write(
             Text(f"YOU: {message}", style="bold cyan")
         )
 
         message_input.value = ""
 
-        # Prevent duplicate requests
         message_input.disabled = True
         send_button.disabled = True
+        keyboard_button.disabled = True
         new_chat_button.disabled = True
 
         chat_log.write(
@@ -147,14 +195,12 @@ class DrawerApp(App):
 
             answer = await self.engine.generate(message)
 
-            # Remove the temporary thinking message
             chat_log.clear()
 
-            # Restore previous conversation display
-            # from the engine's context
             for item in self.engine.context.get_messages():
 
                 if item["role"] == "user":
+
                     chat_log.write(
                         Text(
                             f"YOU: {item['content']}",
@@ -163,6 +209,7 @@ class DrawerApp(App):
                     )
 
                 elif item["role"] == "assistant":
+
                     chat_log.write(
                         Text(
                             f"DRAWER: {item['content']}",
@@ -180,7 +227,7 @@ class DrawerApp(App):
             )
 
             self.notify(
-                "Something went wrong. Check your API settings.",
+                "AI request failed. Check your configuration.",
                 severity="error"
             )
 
@@ -188,6 +235,7 @@ class DrawerApp(App):
 
             message_input.disabled = False
             send_button.disabled = False
+            keyboard_button.disabled = False
             new_chat_button.disabled = False
 
             message_input.focus()
