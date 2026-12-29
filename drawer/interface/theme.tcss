@@ -1,1 +1,88 @@
+Screen {
+    background: #09090f;
+    color: #eeeeff;
+}
 
+Header {
+    background: #11111b;
+    color: #c084fc;
+}
+
+Footer {
+    background: #11111b;
+}
+
+#main {
+    height: 1fr;
+}
+
+#sidebar {
+    width: 26;
+    background: #101019;
+    border-right: solid #302044;
+    padding: 1;
+}
+
+#logo {
+    color: #c084fc;
+    text-style: bold;
+    padding: 1;
+    margin-bottom: 2;
+}
+
+.section {
+    color: #88889f;
+    text-style: bold;
+    margin: 1 0;
+}
+
+#sidebar Button {
+    width: 100%;
+    margin-bottom: 1;
+    background: #191925;
+    color: #dddded;
+    border: none;
+}
+
+#model_status {
+    color: #a78bfa;
+    margin-top: 1;
+}
+
+#chat_area {
+    width: 1fr;
+    padding: 2;
+}
+
+#welcome {
+    color: #c084fc;
+    text-style: bold;
+    text-align: center;
+    margin: 2 0;
+}
+
+#chat_log {
+    height: 1fr;
+    border: round #38244f;
+    background: #0d0d15;
+    padding: 1;
+}
+
+#composer {
+    height: 5;
+    margin-top: 1;
+}
+
+#message_input {
+    width: 1fr;
+    background: #171722;
+    border: round #7040a0;
+}
+
+#send {
+    width: 12;
+    background: #7938bb;
+    color: white;
+    border: none;
+    margin-left: 1;
+}
